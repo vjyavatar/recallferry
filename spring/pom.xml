@@ -13,7 +13,7 @@
 
   <groupId>dev.recallferry</groupId>
   <artifactId>recallferry-spring</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
   <name>RecallFerry Spring AI</name>
   <description>Local Spring Boot CLI that migrates AI memory, with optional Spring AI enrichment.</description>
   <url>https://github.com/vjyavatar/recallferry</url>

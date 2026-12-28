@@ -20,7 +20,7 @@ public class RecallFerryApplication {
 			System.setProperty("spring.ai.mcp.server.enabled", "true");
 			System.setProperty("spring.ai.mcp.server.stdio", "true");
 			System.setProperty("spring.ai.mcp.server.name", "recallferry");
-			System.setProperty("spring.ai.mcp.server.version", "0.3.0");
+			System.setProperty("spring.ai.mcp.server.version", "0.3.1");
 			System.setProperty("spring.main.banner-mode", "off");
 			System.setProperty("logging.pattern.console", "");
 			ConfigurableApplicationContext context = SpringApplication.run(RecallFerryApplication.class, args);

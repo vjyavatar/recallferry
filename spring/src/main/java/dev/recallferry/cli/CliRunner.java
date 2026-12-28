@@ -76,7 +76,7 @@ public class CliRunner implements ApplicationRunner, ExitCodeGenerator {
 			switch (arg) {
 				case "-h", "--help" -> command = "help";
 				case "-v", "--version" -> {
-					System.out.println("0.3.0");
+					System.out.println("0.3.1");
 					return 0;
 				}
 				case "--write" -> write = true;
@@ -209,7 +209,7 @@ public class CliRunner implements ApplicationRunner, ExitCodeGenerator {
 
 	private static String help() {
 		return """
-				RecallFerry Spring 0.3.0
+				RecallFerry Spring 0.3.1
 				Local Spring Boot CLI for AI memory migration. Spring AI enrichment is optional and off by default.
 
 				Usage:

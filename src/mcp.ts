@@ -8,7 +8,7 @@ import { convertPaths, inspectPaths, writeOutput } from "./pipeline.js";
 import type { TargetId } from "./types.js";
 import { ALL_TARGETS } from "./writers.js";
 
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 
 function textResult(value: unknown, isError = false) {
   return {

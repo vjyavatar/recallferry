@@ -19,17 +19,22 @@ public final class Redactor {
 					Pattern.compile("-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"),
 					"[REDACTED_SECRET]"),
 			new Rule("api-key", Pattern.compile(
-					"\\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\\b"),
+					"\\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\\b"),
+					"[REDACTED_SECRET]"),
+			new Rule("jwt", Pattern.compile("\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b"),
 					"[REDACTED_SECRET]"),
 			new Rule("bearer-token", Pattern.compile("\\bBearer\\s+[A-Za-z0-9._\\-+=/]{16,}", Pattern.CASE_INSENSITIVE),
 					"Bearer [REDACTED_SECRET]"),
 			new Rule("assigned-secret", Pattern.compile(
 					"\\b(?:api[_-]?key|secret|token|password|passwd|pwd)\\b\\s*[:=]\\s*[\"']?[^\\s\"']{4,}",
 					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]"),
+			new Rule("aws-secret", Pattern.compile(
+					"\\baws[_-]?secret[_-]?access[_-]?key\\b\\s*[:=]\\s*[\"']?[A-Za-z0-9/+=]{40}",
+					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]"),
 			new Rule("email", Pattern.compile("\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", Pattern.CASE_INSENSITIVE),
 					"[REDACTED_EMAIL]"),
 			new Rule("phone",
-					Pattern.compile("(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{3}\\)?[\\s.-]?)\\d{3}[\\s.-]?\\d{4}(?!\\w)"),
+					Pattern.compile("(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{3}\\)?[\\s.-]?)\\d{3}[\\s.-]?\\d{4}(?!\\w)|(?<!\\w)\\+91[\\s.-]?\\d{5}[\\s.-]?\\d{5}(?!\\w)"),
 					"[REDACTED_PHONE]"));
 
 	private Redactor() {

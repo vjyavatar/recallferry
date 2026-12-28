@@ -1,6 +1,6 @@
 {
   "name": "recallferry",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Move AI memory and chat history between assistants and coding agents. Local only.",
   "license": "MIT",
   "mcpName": "io.github.vjyavatar/recallferry",

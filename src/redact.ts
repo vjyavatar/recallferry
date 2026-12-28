@@ -14,7 +14,12 @@ const PATTERNS: Pattern[] = [
   },
   {
     kind: "api-key",
-    regex: /\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g,
+    regex: /\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g,
+    replacement: "[REDACTED_SECRET]",
+  },
+  {
+    kind: "jwt",
+    regex: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,
     replacement: "[REDACTED_SECRET]",
   },
   {
@@ -28,13 +33,19 @@ const PATTERNS: Pattern[] = [
     replacement: "[REDACTED_SECRET]",
   },
   {
+    kind: "aws-secret",
+    regex: /\baws[_-]?secret[_-]?access[_-]?key\b\s*[:=]\s*["']?[A-Za-z0-9/+=]{40}/gi,
+    replacement: "[REDACTED_SECRET]",
+  },
+  {
     kind: "email",
     regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
     replacement: "[REDACTED_EMAIL]",
   },
   {
     kind: "phone",
-    regex: /(?<!\w)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}(?!\w)/g,
+    regex:
+      /(?<!\w)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}(?!\w)|(?<!\w)\+91[\s.-]?\d{5}[\s.-]?\d{5}(?!\w)/g,
     replacement: "[REDACTED_PHONE]",
   },
 ];

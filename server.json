@@ -3,7 +3,7 @@
   "name": "io.github.vjyavatar/recallferry",
   "title": "RecallFerry",
   "description": "Local MCP server that migrates AI memory between assistants.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "repository": {
     "url": "https://github.com/vjyavatar/recallferry",
     "source": "github"
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "recallferry",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
