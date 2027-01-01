@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { importPath } from "./import.js";
 import { mergeImports } from "./merge.js";
 import { formatRedactionReport, mergeHits, redactText } from "./redact.js";
@@ -52,8 +52,13 @@ export function convertPaths(paths: string[], options: ConvertOptions): ConvertR
 }
 
 export function writeOutput(outDir: string, files: OutputFile[]): void {
+  const base = resolve(outDir);
   for (const file of files) {
-    const full = join(outDir, file.relativePath);
+    const full = resolve(base, file.relativePath);
+    const rel = relative(base, full);
+    if (!rel || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+      throw new Error(`Refusing to write outside the output directory: ${file.relativePath}`);
+    }
     mkdirSync(dirname(full), { recursive: true });
     writeFileSync(full, file.contents, "utf8");
   }

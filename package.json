@@ -9,6 +9,9 @@
     "url": "git+https://github.com/vjyavatar/recallferry.git"
   },
   "homepage": "https://github.com/vjyavatar/recallferry",
+  "bugs": {
+    "url": "https://github.com/vjyavatar/recallferry/issues"
+  },
   "type": "module",
   "bin": {
     "recallferry": "./dist/cli.js"
@@ -19,7 +22,10 @@
     "LICENSE",
     "docs",
     "skills",
-    "server.json"
+    "server.json",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "DESIGN.md"
   ],
   "engines": {
     "node": ">=20"
@@ -36,7 +42,10 @@
     "claude",
     "gemini",
     "export",
-    "cli"
+    "cli",
+    "mcp",
+    "portability",
+    "redaction"
   ],
   "devDependencies": {
     "@modelcontextprotocol/client": "^2.6.0",

@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { convertPaths, inspectPaths } from "../dist/pipeline.js";
+import { convertPaths, inspectPaths, writeOutput } from "../dist/pipeline.js";
 import { redactText } from "../dist/redact.js";
 import { writeZip } from "../dist/zip.js";
 
@@ -157,6 +157,30 @@ describe("cli", () => {
     const result = cli(["convert", join(fixtures, "claude"), "--out", dir]);
     assert.equal(result.status, 0);
     assert.equal(existsSync(join(dir, "portable/MEMORY.md")), false);
+  });
+
+  it("inspect --json reports counts without echoing export secrets", () => {
+    const result = cli(["inspect", join(fixtures, "chatgpt"), "--json"]);
+    assert.equal(result.status, 0, result.stderr);
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.imports[0].format, "chatgpt-conversations");
+    assert.equal(typeof payload.imports[0].conversations, "number");
+    assert.equal(typeof payload.imports[0].memories, "number");
+    assert.equal(result.stdout.includes("alex.gardener@example.com"), false);
+    assert.equal(result.stdout.includes("415-555-0100"), false);
+    assert.equal(result.stdout.includes("sk-test-SYNTHETICKEY0001"), false);
+    assert.equal(result.stdout.includes("raised beds"), false);
+  });
+
+  it("refuses to write output files outside the destination directory", () => {
+    const root = mkdtempSync(join(tmpdir(), "recallferry-escape-"));
+    const dir = join(root, "out");
+    mkdirSync(dir, { recursive: true });
+    assert.throws(
+      () => writeOutput(dir, [{ relativePath: "../escaped.txt", contents: "nope" }]),
+      /outside the output directory/,
+    );
+    assert.equal(existsSync(join(root, "escaped.txt")), false);
   });
 
   it("writes files only with convert --write", () => {

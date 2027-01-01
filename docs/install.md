@@ -21,15 +21,15 @@ After `npm run build`, you can run the package binary from the repository root:
 npx --no-install recallferry --help
 ```
 
-## After an npm publish
+## From npm
 
-Once the package is published, the intended install path is:
+The published package is `recallferry`. npm `latest` is currently `0.3.0`. This repository is at `0.3.1` and does not publish by itself.
 
 ```bash
 npx recallferry --help
 ```
 
-This project does not publish to npm by itself. Until a publish happens, use the repository build above.
+To use unreleased repository changes, build from the checkout as shown above.
 
 ## Spring AI CLI
 

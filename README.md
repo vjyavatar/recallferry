@@ -29,6 +29,9 @@ Public source: [https://github.com/vjyavatar/recallferry](https://github.com/vjy
 - [Privacy and redaction](docs/privacy.md)
 - [Examples](docs/examples.md)
 - [Project layout](docs/layout.md)
+- [Design](DESIGN.md)
+- [Changelog](CHANGELOG.md)
+- [Security](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 - [For organizations](#for-organizations)
 - [License](LICENSE)
@@ -45,7 +48,7 @@ node dist/cli.js convert ./path/to/export.zip --all --write --out ./recallferry-
 
 Run `node dist/cli.js` with no arguments in a terminal to start the guided setup. It asks for the export, shows what was detected, asks where the memory should go, shows a preview, and writes files only after you type `yes`.
 
-After this package is published to npm, the same CLI is intended to run as `npx recallferry`. This repository does not publish the package.
+The published npm package is `recallferry`. The current npm `latest` release is `0.3.0`. This repository is at `0.3.1` and does not publish from CI. After installing from npm, the same CLI runs as `npx recallferry`.
 
 Default behavior is a preview. Review the preview and the redaction report, then re-run with `--write`.
 
@@ -59,9 +62,9 @@ node dist/cli.js mcp
 
 The server exposes `list_formats`, `inspect_export`, `preview_conversion`, and `convert_memory`. Preview is the default. A write happens only when `convert_memory` is called with `write: true`.
 
-Client setup for Claude Desktop, Cursor, and Claude Code is in [MCP server](docs/mcp.md). The registry manifest `server.json` is prepared for a future publish and is not published from this repository.
+Client setup for Claude Desktop, Cursor, and Claude Code is in [MCP server](docs/mcp.md). The MCP registry entry `io.github.vjyavatar/recallferry` is published for the npm stdio package at version `0.3.0`. `server.json` in this repository describes `0.3.1` and is not published from CI.
 
-Until the package is published, point the client at the local build:
+To run the local checkout instead of the published package, point the client at the local build:
 
 ```json
 {

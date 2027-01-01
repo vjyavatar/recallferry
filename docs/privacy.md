@@ -16,7 +16,7 @@ The Spring CLI uses the same default. It does not call a chat model unless you p
 
 ## Dry run by default
 
-`preview` and `convert` without `--write` print a review and write nothing. Saving files requires `convert --write`.
+`preview` and `convert` without `--write` print a review and write nothing. Saving files requires `convert --write`. `inspect --json` reports format counts and warnings. It does not print conversation or memory text.
 
 ## What gets redacted
 
@@ -24,9 +24,10 @@ Before preview text is shown or files are written, RecallFerry replaces:
 
 - email addresses
 - phone numbers in common international and grouped forms
-- API keys and tokens with known prefixes, including `sk-`, `AIza`, GitHub tokens, Slack tokens, and AWS access key ids
-- `Bearer` tokens
-- assigned secrets such as `password:`, `api_key=`, and `token=`
+- API keys and tokens with known prefixes, including `sk-`, `sk_live_`, `AIza`, GitHub tokens, GitLab tokens, npm tokens, Hugging Face tokens, xAI keys, Slack tokens, SendGrid keys, and AWS access key ids
+- JWTs, `Bearer` tokens, and HTTP Basic credentials
+- assigned secrets such as `password:`, `api_key=`, `token=`, `client_secret=`, and JSON fields with those names
+- passwords in database connection URLs and Slack incoming-webhook URLs
 - PEM private keys
 
 The redaction report lists counts by kind. It does not repeat the original values.

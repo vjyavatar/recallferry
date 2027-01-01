@@ -11,31 +11,39 @@ import dev.recallferry.model.Models.RedactionReport;
 
 public final class Redactor {
 
-	private record Rule(String kind, Pattern pattern, String replacement) {
+	private record Rule(String kind, Pattern pattern, String replacement, boolean keepGroups) {
 	}
 
 	private static final List<Rule> RULES = List.of(
 			new Rule("private-key",
 					Pattern.compile("-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----"),
-					"[REDACTED_SECRET]"),
+					"[REDACTED_SECRET]", false),
 			new Rule("api-key", Pattern.compile(
-					"\\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\\b"),
-					"[REDACTED_SECRET]"),
+					"\\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|sk_(?:live|test)_[A-Za-z0-9]{16,}|rk_(?:live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|SG\\.[A-Za-z0-9_-]{16,}\\.[A-Za-z0-9_-]{16,})\\b"),
+					"[REDACTED_SECRET]", false),
 			new Rule("jwt", Pattern.compile("\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\b"),
-					"[REDACTED_SECRET]"),
+					"[REDACTED_SECRET]", false),
 			new Rule("bearer-token", Pattern.compile("\\bBearer\\s+[A-Za-z0-9._\\-+=/]{16,}", Pattern.CASE_INSENSITIVE),
-					"Bearer [REDACTED_SECRET]"),
+					"Bearer [REDACTED_SECRET]", false),
+			new Rule("basic-auth", Pattern.compile("\\bBasic\\s+[A-Za-z0-9+/=]{8,}", Pattern.CASE_INSENSITIVE),
+					"Basic [REDACTED_SECRET]", false),
 			new Rule("assigned-secret", Pattern.compile(
-					"\\b(?:api[_-]?key|secret|token|password|passwd|pwd)\\b\\s*[:=]\\s*[\"']?[^\\s\"']{4,}",
-					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]"),
+					"([\"']?)\\b(?:api[_-]?key|client[_-]?secret|secret|token|password|passwd|pwd)\\b\\1?\\s*[:=]\\s*[\"']?[^\\s\"',}]{4,}[\"']?",
+					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]", false),
 			new Rule("aws-secret", Pattern.compile(
 					"\\baws[_-]?secret[_-]?access[_-]?key\\b\\s*[:=]\\s*[\"']?[A-Za-z0-9/+=]{40}",
-					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]"),
+					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]", false),
+			new Rule("connection-string", Pattern.compile(
+					"\\b((?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?|rediss?|amqps?)://[^:/\\s]+:)([^@/\\s]+)(@)",
+					Pattern.CASE_INSENSITIVE), "$1[REDACTED_SECRET]$3", true),
+			new Rule("slack-webhook", Pattern.compile(
+					"https://hooks\\.slack\\.com/services/[A-Za-z0-9]+/[A-Za-z0-9]+/[A-Za-z0-9_-]+",
+					Pattern.CASE_INSENSITIVE), "[REDACTED_SECRET]", false),
 			new Rule("email", Pattern.compile("\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", Pattern.CASE_INSENSITIVE),
-					"[REDACTED_EMAIL]"),
+					"[REDACTED_EMAIL]", false),
 			new Rule("phone",
 					Pattern.compile("(?<!\\w)(?:\\+\\d{1,3}[\\s.-]?)?(?:\\(?\\d{3}\\)?[\\s.-]?)\\d{3}[\\s.-]?\\d{4}(?!\\w)|(?<!\\w)\\+91[\\s.-]?\\d{5}[\\s.-]?\\d{5}(?!\\w)"),
-					"[REDACTED_PHONE]"));
+					"[REDACTED_PHONE]", false));
 
 	private Redactor() {
 	}
@@ -52,7 +60,8 @@ public final class Redactor {
 			int count = 0;
 			while (matcher.find()) {
 				count++;
-				matcher.appendReplacement(buffer, MatcherQuote.quote(rule.replacement()));
+				String replacement = rule.keepGroups() ? rule.replacement() : MatcherQuote.quote(rule.replacement());
+				matcher.appendReplacement(buffer, replacement);
 			}
 			matcher.appendTail(buffer);
 			text = buffer.toString();

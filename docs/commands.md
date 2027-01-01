@@ -25,7 +25,7 @@ recallferry --guide
 
 ## inspect
 
-Detects each input and prints source, format, verification label, conversation count, and memory count. It does not write files.
+Detects each input and prints source, format, verification label, conversation count, and memory count. It does not write files. `--json` prints the same counts and warnings. It does not print conversation or memory text.
 
 ```bash
 recallferry inspect ./chatgpt-export.zip
