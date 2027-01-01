@@ -5,8 +5,11 @@ recallferry/
 ├── README.md                 Short pitch, quick start, navigation guide
 ├── LICENSE                   MIT
 ├── CONTRIBUTING.md
+├── CHANGELOG.md
+├── SECURITY.md
+├── DESIGN.md                 Architecture and data-flow notes
 ├── package.json              CLI package metadata and bin entry
-├── server.json               MCP registry manifest prepared for a future publish
+├── server.json               MCP registry manifest for the npm stdio package
 ├── src/                      TypeScript source
 │   ├── cli.ts                Command parsing and terminal output
 │   ├── mcp.ts                Stdio MCP server

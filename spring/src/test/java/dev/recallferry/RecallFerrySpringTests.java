@@ -50,6 +50,21 @@ class RecallFerrySpringTests {
 	}
 
 	@Test
+	void redactsJsonAssignedSecretsAndCommonTokenPrefixes() {
+		Redactor.Result jsonPassword = Redactor.redact("{\"password\":\"hunter2secret\"}");
+		assertThat(jsonPassword.text()).doesNotContain("hunter2secret");
+		Redactor.Result clientSecret = Redactor.redact("client_secret=GOCSPX-SyntheticOauthSecret01");
+		assertThat(clientSecret.text()).doesNotContain("GOCSPX-SyntheticOauthSecret01");
+		String stripeLive = String.join("_", "sk", "live", "51SyntheticExampleKey000000000000");
+		Redactor.Result stripe = Redactor.redact("key " + stripeLive);
+		assertThat(stripe.text()).doesNotContain(stripeLive);
+		Redactor.Result npm = Redactor.redact("token npm_abcdefghijklmnopqrstuvwxyz123456");
+		assertThat(npm.text()).doesNotContain("npm_abcdefghijklmnopqrstuvwxyz123456");
+		Redactor.Result postgres = Redactor.redact("db postgres://admin:SuperSecretPass@localhost:5432/app");
+		assertThat(postgres.text()).doesNotContain("SuperSecretPass");
+	}
+
+	@Test
 	void readsChatGptVisibleBranch() throws Exception {
 		List<SourceImport> imports = conversionService.inspect(List.of(fixtures.resolve("chatgpt/conversations.json")));
 		String texts = conversationText(imports.get(0));

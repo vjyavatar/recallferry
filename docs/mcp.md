@@ -14,13 +14,13 @@ npm run build
 node dist/cli.js mcp
 ```
 
-After this package is published to npm, the intended command is:
+The published npm package can start the same stdio server:
 
 ```bash
 npx recallferry mcp
 ```
 
-This repository does not publish the package or the MCP registry entry.
+npm `latest` and the MCP registry entry are currently `0.3.0`. This repository is at `0.3.1` and does not publish from CI.
 
 The Spring module can host the same tools. Build the jar, then start it with the `mcp` command:
 
@@ -48,7 +48,7 @@ Redaction still runs before any preview or write. The tools report redaction cou
 
 Add this to `claude_desktop_config.json`. On macOS the file is usually `~/Library/Application Support/Claude/claude_desktop_config.json`.
 
-Until the package is published, point the command at the local build:
+To run the local checkout instead of the published package, point the command at the local build:
 
 ```json
 {
@@ -61,7 +61,7 @@ Until the package is published, point the command at the local build:
 }
 ```
 
-After an npm publish, the same entry can use:
+With the published npm package, the same entry can use:
 
 ```json
 {
@@ -92,7 +92,7 @@ Add this to the project file `.cursor/mcp.json`, or to `~/.cursor/mcp.json` for 
 }
 ```
 
-After an npm publish:
+With the published npm package:
 
 ```json
 {
@@ -108,13 +108,13 @@ After an npm publish:
 
 ## Claude Code
 
-From the project directory, before an npm publish:
+From the project directory, using a local checkout:
 
 ```bash
 claude mcp add --transport stdio recallferry -- node /absolute/path/to/recallferry/dist/cli.js mcp
 ```
 
-After an npm publish:
+With the published npm package:
 
 ```bash
 claude mcp add --transport stdio recallferry -- npx -y recallferry mcp
@@ -150,7 +150,7 @@ Any of the clients above can start the Spring server instead of the TypeScript C
 
 ## Registry manifest
 
-`server.json` is prepared for a future MCP registry publish. It uses the name `io.github.vjyavatar/recallferry`, names the npm package `recallferry`, sets the stdio transport, and passes the `mcp` argument. `package.json` includes the matching `mcpName`. This repository does not publish that manifest. The npm package must be published before the registry can verify ownership.
+`server.json` is the MCP registry manifest. It uses the name `io.github.vjyavatar/recallferry`, names the npm package `recallferry`, sets the stdio transport, and passes the `mcp` argument. `package.json` includes the matching `mcpName`. The registry currently lists version `0.3.0`. This repository's `server.json` is at `0.3.1` and is not published from CI.
 
 ## Ask the assistant
 

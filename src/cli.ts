@@ -124,7 +124,23 @@ export function parseArgs(argv: string[]): CliOptions {
 function printInspect(paths: string[], json: boolean): void {
   const imports = inspectPaths(paths);
   if (json) {
-    console.log(JSON.stringify({ imports }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          imports: imports.map((item) => ({
+            inputPath: item.inputPath,
+            source: item.source,
+            format: item.format,
+            verification: item.verification,
+            conversations: item.conversations.length,
+            memories: item.memories.length,
+            warnings: item.warnings,
+          })),
+        },
+        null,
+        2,
+      ),
+    );
     return;
   }
   console.log("RecallFerry looked at your files.");

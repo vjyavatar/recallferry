@@ -3,50 +3,71 @@ import type { RedactionHit, RedactionReport } from "./types.js";
 interface Pattern {
   kind: string;
   regex: RegExp;
-  replacement: string;
+  replace: (match: string, ...groups: string[]) => string;
+}
+
+function secret(): string {
+  return "[REDACTED_SECRET]";
 }
 
 const PATTERNS: Pattern[] = [
   {
     kind: "private-key",
     regex: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g,
-    replacement: "[REDACTED_SECRET]",
+    replace: secret,
   },
   {
     kind: "api-key",
-    regex: /\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16})\b/g,
-    replacement: "[REDACTED_SECRET]",
+    regex:
+      /\b(?:sk-(?:ant-|proj-|live-|test-)?[A-Za-z0-9_-]{16,}|sk_(?:live|test)_[A-Za-z0-9]{16,}|rk_(?:live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|gh[oprsu]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,})\b/g,
+    replace: secret,
   },
   {
     kind: "jwt",
     regex: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g,
-    replacement: "[REDACTED_SECRET]",
+    replace: secret,
   },
   {
     kind: "bearer-token",
     regex: /\bBearer\s+[A-Za-z0-9._\-+=/]{16,}/gi,
-    replacement: "Bearer [REDACTED_SECRET]",
+    replace: () => "Bearer [REDACTED_SECRET]",
+  },
+  {
+    kind: "basic-auth",
+    regex: /\bBasic\s+[A-Za-z0-9+/=]{8,}/gi,
+    replace: () => "Basic [REDACTED_SECRET]",
   },
   {
     kind: "assigned-secret",
-    regex: /\b(?:api[_-]?key|secret|token|password|passwd|pwd)\b\s*[:=]\s*["']?[^\s"']{4,}/gi,
-    replacement: "[REDACTED_SECRET]",
+    regex:
+      /(["']?)\b(?:api[_-]?key|client[_-]?secret|secret|token|password|passwd|pwd)\b\1?\s*[:=]\s*["']?[^\s"',}]{4,}["']?/gi,
+    replace: secret,
   },
   {
     kind: "aws-secret",
     regex: /\baws[_-]?secret[_-]?access[_-]?key\b\s*[:=]\s*["']?[A-Za-z0-9/+=]{40}/gi,
-    replacement: "[REDACTED_SECRET]",
+    replace: secret,
+  },
+  {
+    kind: "connection-string",
+    regex: /\b((?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^:/\s]+:)([^@/\s]+)(@)/gi,
+    replace: (_match, prefix, _password, at) => `${prefix}[REDACTED_SECRET]${at}`,
+  },
+  {
+    kind: "slack-webhook",
+    regex: /https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9_-]+/gi,
+    replace: secret,
   },
   {
     kind: "email",
     regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
-    replacement: "[REDACTED_EMAIL]",
+    replace: () => "[REDACTED_EMAIL]",
   },
   {
     kind: "phone",
     regex:
       /(?<!\w)(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}(?!\w)|(?<!\w)\+91[\s.-]?\d{5}[\s.-]?\d{5}(?!\w)/g,
-    replacement: "[REDACTED_PHONE]",
+    replace: () => "[REDACTED_PHONE]",
   },
 ];
 
@@ -56,9 +77,11 @@ export function redactText(input: string): { text: string; hits: RedactionHit[] 
 
   for (const pattern of PATTERNS) {
     pattern.regex.lastIndex = 0;
-    text = text.replace(pattern.regex, () => {
+    text = text.replace(pattern.regex, (...args) => {
       counts.set(pattern.kind, (counts.get(pattern.kind) ?? 0) + 1);
-      return pattern.replacement;
+      const match = String(args[0] ?? "");
+      const groups = args.slice(1, -2).map((value) => String(value ?? ""));
+      return pattern.replace(match, ...groups);
     });
   }
 

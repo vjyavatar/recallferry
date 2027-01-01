@@ -12,6 +12,8 @@ mvn -f spring/pom.xml test
 
 `npm test` builds the TypeScript CLI and runs the Node test suite. `mvn -f spring/pom.xml test` builds the Spring module and runs its JUnit suite. The Spring tests use synthetic fixtures and a fake chat model. They do not need an API key.
 
+GitHub Actions runs `npm test` on Node 20 and 22, and the Spring tests on Java 21.
+
 ## What to work on
 
 - Parser fixes when a public export layout changes
@@ -36,7 +38,8 @@ mvn -f spring/pom.xml test
 2. Add or update tests for the behavior you changed.
 3. Run `npm test`. If the change touches `spring/`, also run `mvn -f spring/pom.xml test`.
 4. Update the matching guide in `docs/` when user-facing behavior changes.
-5. Open a pull request that explains the change and the verification you ran.
+5. Add a note under Unreleased in `CHANGELOG.md` when the change is user-facing.
+6. Open a pull request that explains the change and the verification you ran.
 
 ## Reporting format changes
 
